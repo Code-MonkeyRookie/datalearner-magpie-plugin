@@ -1,6 +1,6 @@
 {
   "name": "datalearner-leaderboard",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "DataLearner 大模型榜单 Magpie 插件：聚合四大综合榜与六大能力方向排行榜，只读公开榜单数据（不登录、不存 Cookie、不转发模型对话）",
   "type": "module",
   "main": "./index.mjs",

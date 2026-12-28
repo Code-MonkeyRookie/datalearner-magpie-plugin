@@ -371,7 +371,9 @@ async function loadData(force = false) {
   }
 
   try {
-    const res = await api(`/api/leaderboards${force ? "?refresh=1" : ""}`);
+    // 相对路径：桌面直连本地服务时在根目录解析，Magpie Web 通过
+    // /_magpie/plugin/<token>/_magpie/service/ 反代时也在服务根目录解析。
+    const res = await api(`api/leaderboards${force ? "?refresh=1" : ""}`);
     payload = res;
 
     $("loading").hidden = true;

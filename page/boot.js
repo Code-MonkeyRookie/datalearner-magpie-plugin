@@ -13,7 +13,10 @@
 
   try {
     const s = window.magpie?.service;
-    if (typeof s === "string" && /^https?:\/\//.test(s)) service = s;
+    if (typeof s === "string" && s.trim()) {
+      // bridge 会给绝对地址；兼容相对地址写法，统一解析成可导航 URL。
+      service = new URL(s, location.href).href;
+    }
   } catch { /* 旧版 magpie 没有 service */ }
 
   try {
