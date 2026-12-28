@@ -24,10 +24,17 @@ function fmtDate(iso) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-function fmtClock(ms) {
-  const d = new Date(ms);
+function fmtRefreshStamp(value) {
+  if (!value) return "—";
+  const d = value instanceof Date ? value : new Date(value);
+  if (isNaN(d)) return "—";
   const p = n => String(n).padStart(2, "0");
-  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const now = new Date();
+  const sameDay = d.getFullYear() === now.getFullYear()
+    && d.getMonth() === now.getMonth()
+    && d.getDate() === now.getDate();
+  if (sameDay) return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  return `${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
 function fmtScore(score, unit) {
@@ -385,6 +392,7 @@ async function loadData(force = false, { silent = false } = {}) {
     // /_magpie/plugin/<token>/_magpie/service/ 反代时也在服务根目录解析。
     const res = await api(`api/leaderboards${force ? "?refresh=1" : ""}`);
     payload = res;
+    renderLastRefresh();
 
     $("loading").hidden = true;
     $("empty").hidden = true;
@@ -446,13 +454,10 @@ loadData(false);
 
 // 每 10 分钟静默强制刷新一次，不打断当前浏览位置与展开状态。
 const AUTO_REFRESH_MS = 10 * 60 * 1000;
-let nextRefreshAt = Date.now() + AUTO_REFRESH_MS;
-function renderNextRefresh() {
-  $("next-refresh").textContent = `下次刷新 ${fmtClock(nextRefreshAt)}`;
+function renderLastRefresh() {
+  $("last-refresh").textContent = `上次刷新 ${fmtRefreshStamp(payload && payload.fetchedAt)}`;
 }
-renderNextRefresh();
+renderLastRefresh();
 setInterval(() => {
-  nextRefreshAt = Date.now() + AUTO_REFRESH_MS;
-  renderNextRefresh();
   loadData(true, { silent: true });
 }, AUTO_REFRESH_MS);
