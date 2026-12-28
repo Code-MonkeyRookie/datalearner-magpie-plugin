@@ -13,49 +13,40 @@
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" width="24" height="24" fill="none">
-          <rect x="8" y="25" width="7.5" height="14" rx="2.2" fill="#fff" opacity=".8"/>
-          <rect x="20.2" y="18" width="7.5" height="21" rx="2.2" fill="#fff" opacity=".92"/>
-          <rect x="32.4" y="10" width="7.5" height="29" rx="2.2" fill="#fff"/>
-          <path d="M10 16.5l7.2-5.4 6.6 4L34 6.8" stroke="#bae6fd" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="35" cy="6.5" r="2.4" fill="#bae6fd"/>
+          <rect x="8" y="25" width="7.5" height="14" rx="2.2" fill="currentColor" opacity=".7"/>
+          <rect x="20.2" y="18" width="7.5" height="21" rx="2.2" fill="currentColor" opacity=".85"/>
+          <rect x="32.4" y="10" width="7.5" height="29" rx="2.2" fill="currentColor"/>
+          <path d="M10 16.5l7.2-5.4 6.6 4L34 6.8" stroke="#60a5fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="35" cy="6.5" r="2.4" fill="#60a5fa"/>
         </svg>
       </span>
       <div class="brand-text">
         <h1>DataLearner 大模型榜单</h1>
-        <p>四大综合榜 · 六大能力方向 · 实时评测排名</p>
+        <p>公开榜单只读看板</p>
       </div>
     </div>
     <div class="topbar-actions">
       <span class="conn" id="conn-state"><i></i>本地服务</span>
       <button class="btn" id="refresh-btn" type="button">
-        <svg class="refresh-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.5-3.7M13.2 2.4v2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        刷新数据
+        <svg class="refresh-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.5-3.7M13.2 2.4v2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        刷新
       </button>
     </div>
   </header>
 
   <div class="content">
     <section class="overview" id="overview" hidden>
-      <div class="stat">
-        <span class="stat-k">最新榜单</span>
-        <strong id="stat-updated">—</strong>
-        <span class="stat-s" id="stat-updated-sub">页面快照 —</span>
-      </div>
-      <div class="stat">
-        <span class="stat-k">能力方向</span>
-        <strong id="stat-cats">—</strong>
-        <span class="stat-s">综合 / 编程 / Agent / 推理 / 知识 / 多模态</span>
-      </div>
-      <div class="stat">
-        <span class="stat-k">评测榜单</span>
-        <strong id="stat-boards">—</strong>
-        <span class="stat-s" id="stat-boards-sub">—</span>
-      </div>
-      <div class="stat">
-        <span class="stat-k">预览记录</span>
-        <strong id="stat-rows">—</strong>
-        <span class="stat-s">每榜最多前 100 条</span>
-      </div>
+      <span>最新榜单 <b id="stat-updated">—</b></span>
+      <span class="ov-sep" aria-hidden="true">·</span>
+      <span>页面快照 <span id="stat-updated-sub">—</span></span>
+      <span class="ov-sep" aria-hidden="true">·</span>
+      <span><b id="stat-cats">—</b> 个能力方向</span>
+      <span class="ov-sep" aria-hidden="true">·</span>
+      <span><b id="stat-boards">—</b> 个榜单</span>
+      <span class="ov-sep" aria-hidden="true">·</span>
+      <span>去重 <span id="stat-boards-sub">—</span></span>
+      <span class="ov-sep" aria-hidden="true">·</span>
+      <span><b id="stat-rows">—</b> 条预览</span>
     </section>
 
     <div class="notice" id="notice" hidden></div>

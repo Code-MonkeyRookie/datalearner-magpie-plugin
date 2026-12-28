@@ -86,10 +86,10 @@ function renderOverview() {
   const stats = payload.stats || {};
   const cats = payload.categories || [];
   $("stat-updated").textContent = stats.latestVersion || "—";
-  $("stat-updated-sub").textContent = `页面快照 ${fmtDate(payload.updatedAt)}`;
+  $("stat-updated-sub").textContent = fmtDate(payload.updatedAt);
   $("stat-cats").textContent = stats.categories ?? cats.length;
   $("stat-boards").textContent = stats.boards ?? 0;
-  $("stat-boards-sub").textContent = `去重 ${stats.models ?? 0} 个模型`;
+  $("stat-boards-sub").textContent = `${stats.models ?? 0} 个模型`;
   $("stat-rows").textContent = Number(stats.rows || 0).toLocaleString("zh-CN");
 }
 
@@ -178,6 +178,20 @@ function renderRow(r, board, scale) {
     </li>`;
 }
 
+function boardTitle(board) {
+  const code = String(board.benchmarkCode || "").toLowerCase();
+  if (/^aa-(?:intelligence|quality)-index/.test(code)) return "AA Intelligence Index";
+  if (/^agent-arena/.test(code)) return "LMArena Agent Arena Index";
+  if (/^vals-index/.test(code)) return "Vals Index";
+  if (/^epoch-capabilities-index$/.test(code)) return "Epoch Capabilities Index";
+  return board.benchmarkName;
+}
+
+function boardVersion(board) {
+  const m = String(board.benchmarkName || "").trim().match(/\bv\d+(?:\.\d+)*$/i);
+  return m ? m[0] : "";
+}
+
 function renderBoardCard({ board, matched }) {
   const key = `${activeCat}|${board.benchmarkCode}`;
   const isExpanded = expanded.has(key);
@@ -188,8 +202,9 @@ function renderBoardCard({ board, matched }) {
   const scale = scoreScale(board.rows || []);
   const preview = board.previewCount ?? (board.rows || []).length;
   const total = board.totalModels ?? preview;
-  const version = board.sourceVersion ? `更新于 ${board.sourceVersion}` : "更新时间未知";
-  const previewText = preview < total ? ` · 本地预览前 ${preview}` : "";
+  const versionBase = board.sourceVersion ? `更新于 ${board.sourceVersion}` : "更新时间未知";
+  const ver = boardVersion(board);
+  const version = ver ? `${versionBase} · ${ver}` : versionBase;
   const lowerText = board.lowerIsBetter ? " · 越低越好" : "";
   const href = ORIGIN + (board.leaderboardPath || "/leaderboards");
 
@@ -205,8 +220,9 @@ function renderBoardCard({ board, matched }) {
   <article class="board-card" data-board="${esc(board.benchmarkCode)}">
     <header class="board-head">
       <div class="board-title-wrap">
-        <h2 class="board-title">${esc(board.benchmarkName)}</h2>
-        <p class="board-sub"><i class="meta-dot" aria-hidden="true"></i>${esc(version)} · 官网共 ${esc(total)} 个模型${esc(previewText)}${esc(lowerText)}</p>
+        <h2 class="board-title">${esc(boardTitle(board))}</h2>
+        ${board.description ? `<p class="board-desc">${esc(board.description)}</p>` : ""}
+        <p class="board-sub"><i class="meta-dot" aria-hidden="true"></i>${esc(version)}${esc(lowerText)}</p>
       </div>
       <a class="full-link" href="${esc(href)}" target="_blank" rel="noreferrer">完整排名 ›</a>
     </header>
