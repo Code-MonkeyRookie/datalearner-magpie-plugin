@@ -4,9 +4,9 @@
 
 - **只读公开页面**：不登录、不需要 Cookie / 账号，不写任何用户数据文件，只在内存缓存最近一次榜单。
 - **六大能力方向**：综合能力 / 编程能力 / Agent 能力 / 推理能力 / 知识与数学 / 多模态，Tab 切换。
-- **榜单卡片**：默认 Top 10（可切 Top 20 / Top 50），可展开到该榜预览的全部条数（最多前 100）；前三名金/银/铜标识与分数条。
+- **四宫格榜单卡片**：桌面端 2×2 网格展示榜单；每榜默认 Top 10（可切 Top 20 / Top 50），可展开到该榜预览的全部条数（最多前 100）；模型名左侧显示机构 logo（拉取失败自动降级为机构首字母色块），分数以「进度条 + 数值」展示。
 - **搜索与筛选**：按模型名/机构搜索当前分类；支持「仅开源」「仅国产」筛选。
-- **外链完整榜**：每个榜单右上角「完整榜 ↗」和模型名都可跳转 DataLearner 对应页面。
+- **外链完整榜**：每个榜单右上角「完整排名 ›」和模型名都可跳转 DataLearner 对应页面。
 - **失效兜底**：上游页面结构变化或网络异常时给出明确错误；已有缓存时回退展示上次缓存并提示。
 
 > 非 DataLearner 官方插件，仅供个人查看；榜单数据与商标归 DataLearnerAI 所有。页面内嵌的是预览数据，**每榜最多前 100 条**，完整排名请点「完整榜」。
@@ -24,10 +24,10 @@
 1. `index.mjs`：Bun 宿主入口，模块加载即启动回环服务 `http://127.0.0.1:3479`。
 2. `page/index.html` + `page/boot.js`：沙箱带路页（CSP `connect-src 'none'`），通过 Magpie bridge 或固定端口跳转到本地服务。
 3. `panel/`：本地服务托管的深色看板（`index.html` / `style.css` / `app.js`）。
-4. `lib/server.mjs`：抓取 `https://www.datalearner.com/leaderboards` 公开 HTML，解析内嵌的 Next.js RSC 数据负载；内存缓存 10 分钟，`/api/leaderboards?refresh=1` 强制刷新。
-5. `lib/parser.mjs`：从 `self.__next_f.push(...)` 数据流里提取 `previews` 对象并收敛字段。
+4. `lib/server.mjs`：抓取 `https://www.datalearner.com/leaderboards` 公开 HTML，解析内嵌的 Next.js RSC 数据负载；同时抓取 `https://www.datalearner.com/ai-organizations` 的机构 logo 目录补全模型 logo。榜单与机构映射内存缓存 10 分钟，`/api/leaderboards?refresh=1` 强制刷新；logo 由本地 `/api/logo` 代理并做 24 小时内存缓存。
+5. `lib/parser.mjs`：从 `self.__next_f.push(...)` 数据流里提取 `previews` 对象与 `modelLogos` 映射并收敛字段；模型行附带 `logoPath` / `logoUrl`（DataLearner 的 logo 为机构/厂商 logo）。
 
-请求只发往榜单页 HTML（`robots.txt` 允许 `/leaderboards`，方案不请求其 `/api/`）。
+请求只发往榜单页、机构页与 `/resources/ai-org-logo/` 静态图片（`robots.txt` 允许 `/`，方案不请求其 `/api/`）。
 
 ## 接口
 
@@ -36,6 +36,7 @@
 | GET | `/api/ping` | 服务探活：`{ ok, name, version, port }` |
 | GET | `/api/leaderboards` | 榜单数据（命中 10 分钟内存缓存） |
 | GET | `/api/leaderboards?refresh=1` | 强制重新抓取上游页面 |
+| GET | `/api/logo?src=/resources/ai-org-logo/...` | 机构 logo 代理（仅允许 DataLearner logo 路径，内存缓存 24 小时） |
 | GET | `/` `/app.js` `/style.css` | 面板静态文件 |
 
 返回结构（节选）：
@@ -64,7 +65,7 @@
           "totalModels": 218,
           "previewCount": 100,
           "rows": [
-            { "rank": 1, "modelName": "GPT-Ada", "modelCode": "gpt-ada", "organization": "OpenAI", "score": 177.39, "openSource": false, "chinaOrg": false }
+            { "rank": 1, "modelName": "GPT-Ada", "modelCode": "gpt-ada", "organization": "OpenAI", "score": 177.39, "openSource": false, "chinaOrg": false, "logoPath": "/resources/ai-org-logo/20b18263-07f8-44e6-b375-0fbb4530a9b3.png", "logoUrl": "/api/logo?src=%2Fresources%2Fai-org-logo%2F20b18263-07f8-44e6-b375-0fbb4530a9b3.png" }
           ]
         }
       ]
@@ -81,6 +82,7 @@
 
 - 依赖解析 DataLearner 榜单页的 Next.js RSC 负载；若对方改版，解析器会抛出「页面数据结构已变化」并保留上次缓存，需要更新 `lib/parser.mjs`。
 - 上游页面每榜仅内嵌最多 100 行预览；筛选/搜索只在预览范围内生效。
+- 模型 logo 来自 DataLearner 的机构 logo 目录，并非每个模型独立 logo；少数未收录机构会显示首字母兜底色块。
 - 分数与排名以上游页面为准，仅做格式化显示。
 
 ## 开发与验证

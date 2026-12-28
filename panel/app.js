@@ -126,6 +126,30 @@ function barPct(score, scale, lowerIsBetter) {
   return Math.round(12 + Math.max(0, Math.min(1, ratio)) * 88);
 }
 
+function modelInitial(r) {
+  const s = String(r.organization || r.modelName || "?").trim();
+  const m = s.match(/[A-Za-z0-9\u4e00-\u9fff]/);
+  return (m ? m[0] : "?").toUpperCase();
+}
+
+function hueOf(s) {
+  let h = 0;
+  for (const ch of String(s || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return h % 360;
+}
+
+function logoHtml(r) {
+  const initial = esc(modelInitial(r));
+  const hue = hueOf(r.organization || r.modelCode || r.modelName);
+  const org = esc(r.organization || r.modelName || "");
+  if (r.logoUrl) {
+    return `<img class="model-logo" src="${esc(r.logoUrl)}" alt="" width="22" height="22"
+      loading="lazy" decoding="async" referrerpolicy="no-referrer"
+      data-initial="${initial}" data-hue="${hue}" title="${org}">`;
+  }
+  return `<span class="model-logo fallback" style="--h:${hue}" aria-hidden="true" title="${org}">${initial}</span>`;
+}
+
 function renderRow(r, board, scale) {
   const rankClass = r.rank === 1 ? " r1" : r.rank === 2 ? " r2" : r.rank === 3 ? " r3" : "";
   const tags = [
@@ -139,17 +163,17 @@ function renderRow(r, board, scale) {
   return `
     <li class="row${rankClass}">
       <span class="rank${rankClass}"${r.tied ? ' title="并列名次"' : ""}>${r.rank || "—"}</span>
-      <div class="model">
+      <div class="model" title="${esc((r.organization ? r.organization + " · " : "") + r.modelName)}">
         <div class="model-main">
+          ${logoHtml(r)}
           <a class="model-name" href="${esc(href)}" target="_blank" rel="noreferrer"
             title="${esc(r.modelName + (r.tied ? "（并列）" : ""))}">${esc(r.modelName)}</a>
           ${tags}
         </div>
-        <div class="model-org">${esc(r.organization || "—")}</div>
       </div>
       <div class="score" title="${esc(scoreText)}">
-        <strong>${esc(scoreText)}</strong>
         <div class="score-bar"><i style="width:${pct}%"></i></div>
+        <strong>${esc(scoreText)}</strong>
       </div>
     </li>`;
 }
@@ -181,10 +205,10 @@ function renderBoardCard({ board, matched }) {
   <article class="board-card" data-board="${esc(board.benchmarkCode)}">
     <header class="board-head">
       <div class="board-title-wrap">
-        <h2 class="board-title">${esc(board.benchmarkName)}${board.sourceVersion ? `<span class="board-badge">${esc(board.sourceVersion)}</span>` : ""}</h2>
-        <p class="board-sub">${esc(version)} · 官网共 ${esc(total)} 个模型${esc(previewText)}${esc(lowerText)}</p>
+        <h2 class="board-title">${esc(board.benchmarkName)}</h2>
+        <p class="board-sub"><i class="meta-dot" aria-hidden="true"></i>${esc(version)} · 官网共 ${esc(total)} 个模型${esc(previewText)}${esc(lowerText)}</p>
       </div>
-      <a class="full-link" href="${esc(href)}" target="_blank" rel="noreferrer">完整榜 ↗</a>
+      <a class="full-link" href="${esc(href)}" target="_blank" rel="noreferrer">完整排名 ›</a>
     </header>
     <div class="cols"><span>#</span><span>模型</span><span>分数</span></div>
     <ol class="rows">${rows.map(r => renderRow(r, board, scale)).join("")}</ol>
@@ -300,6 +324,18 @@ $("boards").addEventListener("click", e => {
   }
   if (e.target.closest("[data-clear]")) resetFilters();
 });
+
+// 图片加载失败时降级为带机构首字母的色块
+$("boards").addEventListener("error", e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.classList.contains("model-logo")) return;
+  const fallback = document.createElement("span");
+  fallback.className = "model-logo fallback";
+  fallback.style.setProperty("--h", img.dataset.hue || "210");
+  fallback.setAttribute("aria-hidden", "true");
+  fallback.textContent = img.dataset.initial || "?";
+  img.replaceWith(fallback);
+}, true);
 
 // ---------- 加载 ----------
 
