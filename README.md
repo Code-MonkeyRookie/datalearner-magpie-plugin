@@ -19,7 +19,7 @@
 
 ## 工作原理
 
-和 Cherry 看板插件同款双层结构：
+采用双层结构：
 
 1. `index.mjs`：Bun 宿主入口，模块加载即启动回环服务 `http://127.0.0.1:3479`。
 2. `page/index.html` + `page/boot.js`：沙箱带路页（CSP `connect-src 'none'`），通过 Magpie bridge 或固定端口跳转到本地服务。
@@ -66,7 +66,7 @@
           "totalModels": 43,
           "previewCount": 43,
           "rows": [
-            { "rank": 1, "modelName": "Claude Opus 5.6", "modelCode": "claude-opus-5-6", "organization": "Anthropic", "score": 65, "openSource": false, "chinaOrg": false, "logoPath": "/resources/ai-org-logo/20b18263-07f8-44e6-b375-0fbb4530a9b3.png", "logoUrl": "/api/logo?src=%2Fresources%2Fai-org-logo%2F20b18263-07f8-44e6-b375-0fbb4530a9b3.png" }
+            { "rank": 1, "modelName": "Claude Opus 5.6", "modelCode": "claude-opus-5-6", "organization": "Anthropic", "score": 65, "openSource": false, "chinaOrg": false, "logoPath": "/resources/ai-org-logo/20b18263-07f8-44e6-b375-0fbb4530a9b3.png", "logoUrl": "api/logo?src=%2Fresources%2Fai-org-logo%2F20b18263-07f8-44e6-b375-0fbb4530a9b3.png" }
           ]
         }
       ]
@@ -77,7 +77,7 @@
 
 ## 自定义端口
 
-默认 `3479`（避开 Cherry 看板的 `3478`）。可在 Magpie 插件选项里改 `port`，或设置环境变量 `DATALEARNER_BOARD_PORT` / `DATALEARNER_BOARD_HOST`。
+默认 `3479`。可在 Magpie 插件选项里改 `port`，或设置环境变量 `DATALEARNER_BOARD_PORT` / `DATALEARNER_BOARD_HOST`。
 
 ## 已知限制
 
