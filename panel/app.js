@@ -1,6 +1,7 @@
 const ORIGIN = "https://www.datalearner.com";
 
 let payload = null;
+let loadingData = false;
 let activeCat = null;
 let query = "";
 let onlyOpen = false;
@@ -355,7 +356,9 @@ $("boards").addEventListener("error", e => {
 
 // ---------- 加载 ----------
 
-async function loadData(force = false) {
+async function loadData(force = false, { silent = false } = {}) {
+  if (loadingData) return;
+  loadingData = true;
   const isFirst = !payload;
   $("refresh-btn").disabled = true;
   $("refresh-btn").classList.add("spin");
@@ -391,7 +394,7 @@ async function loadData(force = false) {
 
     const cats = res.categories || [];
     if (!activeCat || !cats.some(c => c.id === activeCat)) activeCat = cats[0]?.id || null;
-    expanded.clear();
+    if (!silent) expanded.clear();
 
     renderOverview();
     renderTabs();
@@ -399,7 +402,7 @@ async function loadData(force = false) {
     renderFooter();
     setConn(true, "本地服务已连接");
 
-    if (force) {
+    if (force && !silent) {
       if (res.stale) toast("刷新失败，当前显示上次缓存", "warn");
       else toast("榜单已刷新", "ok");
     }
@@ -416,12 +419,13 @@ async function loadData(force = false) {
       $("empty").hidden = false;
       $("empty-title").textContent = "加载失败";
       $("empty-desc").textContent = e.message || "未知错误";
-    } else if (force) {
+    } else if (force && !silent) {
       toast("刷新失败：" + (e.message || "未知错误"), "err");
-    } else {
+    } else if (!silent) {
       toast("加载失败：" + (e.message || "未知错误"), "err");
     }
   } finally {
+    loadingData = false;
     $("refresh-btn").disabled = false;
     $("refresh-btn").classList.remove("spin");
   }
@@ -432,3 +436,6 @@ $("empty-retry").addEventListener("click", () => loadData(false));
 
 syncFilterUI();
 loadData(false);
+
+// 每 10 分钟静默强制刷新一次，不打断当前浏览位置与展开状态。
+setInterval(() => loadData(true, { silent: true }), 10 * 60 * 1000);
