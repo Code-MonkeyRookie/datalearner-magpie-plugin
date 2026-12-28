@@ -24,6 +24,12 @@ function fmtDate(iso) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+function fmtClock(ms) {
+  const d = new Date(ms);
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
 function fmtScore(score, unit) {
   if (score == null || !Number.isFinite(Number(score))) return "—";
   const n = Number(score);
@@ -109,6 +115,7 @@ function renderFooter() {
   $("footer-fetched").textContent =
     `本次获取 ${fmtDate(payload.fetchedAt)}${payload.stale ? "（缓存）" : ""} · 数据缓存 10 分钟`;
 }
+
 
 // ---------- 榜单渲染 ----------
 
@@ -438,4 +445,14 @@ syncFilterUI();
 loadData(false);
 
 // 每 10 分钟静默强制刷新一次，不打断当前浏览位置与展开状态。
-setInterval(() => loadData(true, { silent: true }), 10 * 60 * 1000);
+const AUTO_REFRESH_MS = 10 * 60 * 1000;
+let nextRefreshAt = Date.now() + AUTO_REFRESH_MS;
+function renderNextRefresh() {
+  $("next-refresh").textContent = `下次刷新 ${fmtClock(nextRefreshAt)}`;
+}
+renderNextRefresh();
+setInterval(() => {
+  nextRefreshAt = Date.now() + AUTO_REFRESH_MS;
+  renderNextRefresh();
+  loadData(true, { silent: true });
+}, AUTO_REFRESH_MS);
